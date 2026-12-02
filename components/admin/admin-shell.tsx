@@ -4,6 +4,7 @@ import {
   CalendarClock,
   CalendarDays,
   ExternalLink,
+  Receipt,
   History,
   KanbanSquare,
   LayoutDashboard,
@@ -35,6 +36,8 @@ const NAV = [
   { href: '/admin#proximas', label: 'Próximas salidas', icon: CalendarClock },
   { href: '/admin#historico', label: 'Ya realizadas', icon: History },
   { href: '/admin#comparativa', label: 'Comparativa', icon: BarChart3 },
+  // Página aparte: cuotas mensuales del sitio (desarrollo y hosting).
+  { href: '/admin/pagos', label: 'Pagos del sitio', icon: Receipt },
 ] as const
 
 function shortcuts(hoy: string) {

@@ -426,3 +426,40 @@ model Review {
   @@index([published, createdAt])
   @@map("reviews")
 }
+
+// ---------------------------------------------------------------------
+// Cuotas del sitio (control interno del panel)
+// ---------------------------------------------------------------------
+//
+// Lo que el negocio paga cada mes por el propio sitio web. NO son pagos
+// de clientes ni tienen relación con las reservas: es un registro para
+// llevar el control desde /admin/pagos. Los meses y los importes vigentes
+// viven en lib/admin/service-fees.ts; aquí solo se guarda cuál se pagó.
+
+/// Concepto de la cuota mensual.
+enum ServiceFeeConcept {
+  /// Desarrollo, mantenimiento y mejoras del sitio.
+  DESARROLLO
+  /// Licencia de Netlify y base de datos.
+  HOSTING
+}
+
+/// Una cuota marcada como pagada. Si no hay fila para un mes y concepto, está pendiente.
+model ServiceFeePayment {
+  id          String            @id @default(cuid())
+  /// Mes al que corresponde, AAAA-MM.
+  month       String
+  concept     ServiceFeeConcept
+  /// Importe en el momento del pago: si la cuota cambia, el histórico no se mueve.
+  amountCents Int
+  /// Cuándo se marcó. Null = pago anterior al control, fecha no registrada.
+  paidAt      DateTime?         @default(now())
+  /// Correo del administrador que lo marcó.
+  markedBy    String?
+  note        String?
+
+  createdAt   DateTime          @default(now())
+
+  @@unique([month, concept])
+  @@map("service_fee_payments")
+}
