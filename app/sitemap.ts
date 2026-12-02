@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly' as const,
       priority: 0.9,
     })),
+    { url: `${site}/traslados`, changeFrequency: 'monthly' as const, priority: 0.9 },
     ...destinationPages().map((page) => ({
       url: `${site}/destinos/${page.destination.id}`,
       changeFrequency: 'monthly' as const,

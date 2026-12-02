@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowRight, Check, Clock, Fuel, Hourglass, Languages, Snowflake, Users } from 'lucide-react'
+import { ArrowRight, Check, Clock, Fuel, Hourglass, Languages, Plane, Snowflake, Users } from 'lucide-react'
 import { Picture } from '@/components/ui/picture'
 import { QuoteActions } from '@/components/services/quote-actions'
 import { useLanguage } from '@/components/i18n/language-provider'
@@ -82,6 +82,16 @@ export function ServicesSection() {
               <div className="mt-6">
                 <QuoteActions service={service.name} lang={lang} source="home" size="lg" />
               </div>
+
+              {/* Quien llega en avión busca primero esto: va a su página propia. */}
+              <Link
+                href="/traslados"
+                className="group mt-6 inline-flex items-center gap-2 text-sm font-semibold text-gold-soft underline-offset-4 hover:underline"
+              >
+                <Plane size={16} aria-hidden="true" />
+                {es ? '¿Llegas en avión? Ver traslados al aeropuerto' : 'Flying in? See airport transfers'}
+                <ArrowRight size={15} className="transition group-hover:translate-x-0.5" aria-hidden="true" />
+              </Link>
             </div>
 
             {/* Vehículo y complemento ------------------------------------- */}
