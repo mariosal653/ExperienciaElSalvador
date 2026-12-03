@@ -6,7 +6,7 @@ import { signIn } from 'next-auth/react'
 import { Loader2, Eye, EyeOff } from 'lucide-react'
 import { GoogleIcon, FacebookIcon } from '@/components/reviews/platform-icons'
 import { useLanguage } from '@/components/i18n/language-provider'
-import { LogoMark } from '@/components/brand/logo-mark'
+import type { Locale } from '@/lib/data'
 
 type Mode = 'login' | 'register'
 
@@ -121,9 +121,18 @@ const COPY = {
   },
 }
 
-export function AuthForm({ mode, socialProviders }: { mode: Mode; socialProviders: string[] }) {
-  const { lang } = useLanguage()
-  const t = COPY[lang]
+export function AuthForm({
+  mode,
+  socialProviders,
+  locale,
+}: {
+  mode: Mode
+  socialProviders: string[]
+  /** Idioma leído de la cookie en el servidor. Ver AuthShell. */
+  locale?: Locale
+}) {
+  const { lang: contextLang } = useLanguage()
+  const t = COPY[locale ?? contextLang]
   const router = useRouter()
   const params = useSearchParams()
   const next = params.get('next') ?? '/cuenta'
@@ -214,17 +223,20 @@ export function AuthForm({ mode, socialProviders }: { mode: Mode; socialProvider
   const title = mode === 'login' ? t.loginTitle : t.registerTitle
   const subtitle = mode === 'login' ? t.loginSub : t.registerSub
 
-  return (
-    <div className="w-full max-w-md rounded-2xl bg-white p-7 shadow-float md:p-9">
-      <div className="mb-7 flex items-center gap-2.5">
-        <LogoMark className="h-8 w-auto shrink-0" />
-        <span className="text-lg font-bold tracking-tight text-brand">
-          Experiences in <span className="text-accent">El Salvador</span>
-        </span>
-      </div>
+  /** El enlace al otro formulario conserva a dónde iba el visitante. */
+  const switchHref = `${mode === 'login' ? '/register' : '/login'}${
+    next !== '/cuenta' ? `?next=${encodeURIComponent(next)}` : ''
+  }`
 
-      <h1 className="text-2xl font-semibold tracking-tight text-brand">{title}</h1>
-      <p className="mt-1.5 text-sm text-muted">{subtitle}</p>
+  return (
+    /*
+      Sin logotipo propio: la marca la pone AuthShell, en la mitad de la
+      foto. Repetirla aquí dejaba el nombre del negocio dos veces en la
+      misma pantalla.
+    */
+    <div className="w-full rounded-[1.75rem] bg-white p-7 shadow-float md:p-9">
+      <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight text-brand">{title}</h1>
+      <p className="mt-2 text-sm leading-relaxed text-muted">{subtitle}</p>
 
       <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4" noValidate>
         {mode === 'register' && (
@@ -312,7 +324,7 @@ export function AuthForm({ mode, socialProviders }: { mode: Mode; socialProvider
 
       <p className="mt-7 text-center text-sm text-muted">
         <a
-          href={mode === 'login' ? '/register' : '/login'}
+          href={switchHref}
           className="font-bold text-accent underline-offset-4 hover:underline"
         >
           {mode === 'login' ? t.toRegister : t.toLogin}

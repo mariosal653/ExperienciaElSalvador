@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { experiences, parseLocalDate, type Experience } from './data'
+import { parseLocalDate, type Experience } from './data'
+import { findExperienceById } from './catalog/source'
 import { bookableRange } from './dates'
 import { quote } from './pricing'
 
@@ -42,8 +43,14 @@ export function checkBookableDate(experience: Experience, iso: string, now = new
   return { ok: true }
 }
 
-export function findExperience(id: string): Experience | null {
-  return experiences.find((item) => item.id === id) ?? null
+/**
+ * Asíncrona desde que el catálogo vive en la base de datos: una
+ * experiencia creada hoy en el panel tiene que poder reservarse hoy, sin
+ * desplegar. La lectura está cacheada (ver lib/catalog/source.ts), así que
+ * no añade una consulta por llamada.
+ */
+export function findExperience(id: string): Promise<Experience | null> {
+  return findExperienceById(id)
 }
 
 /** Cupo total de esa salida, o 0 si la fecha está cerrada. */

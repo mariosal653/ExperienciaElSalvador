@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/i18n/link'
 import { usePathname } from 'next/navigation'
 import { useLanguage } from '@/components/i18n/language-provider'
 import { LanguageSwitch } from '@/components/i18n/language-switch'
@@ -20,7 +20,7 @@ import { HEADER_HIDDEN_ON_MOBILE, hasMobileNav } from '@/lib/mobile-nav'
  * pegajosos (checkout, servicios) usan lg:top-24 para quedar por debajo.
  */
 export function SiteHeader({ compact = false }: { compact?: boolean }) {
-  const { lang, setLang } = useLanguage()
+  const { lang } = useLanguage()
   const es = lang === 'ES'
 
   // En las páginas con barra inferior, en el celular la cabecera se
@@ -50,7 +50,7 @@ export function SiteHeader({ compact = false }: { compact?: boolean }) {
           </span>
         </Link>
         <div className="flex shrink-0 items-center gap-3">
-          <LanguageSwitch lang={lang} onChange={setLang} />
+          <LanguageSwitch />
           {!compact && (
             <>
               <div className="md:hidden">

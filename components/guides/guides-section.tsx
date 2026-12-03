@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/i18n/link'
 import { ArrowRight, CalendarDays } from 'lucide-react'
 import { Picture } from '@/components/ui/picture'
 import { guides } from '@/lib/guides'

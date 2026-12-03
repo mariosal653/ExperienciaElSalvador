@@ -1,4 +1,4 @@
-import { experiences } from '../data'
+import { experiences as seedExperiences, type Experience } from '../data'
 
 /**
  * Filtros del panel. Viven en la URL (?from=…&to=…&experiencia=…), no en
@@ -100,7 +100,14 @@ function yearRange(value: string): { from: string; to: string } | null {
   return { from: `${value}-01-01`, to: `${value}-12-31` }
 }
 
-export function parseFilters(params: AdminSearchParams): AdminFilters {
+/**
+ * `known` es el catálogo contra el que se valida la experiencia y el
+ * destino del filtro. Entra por parámetro desde que el catálogo vive en la
+ * base de datos: las páginas del panel pasan el catálogo publicado. Por
+ * defecto se usa la semilla del código, que es lo que necesitan las
+ * pruebas y lo que había antes.
+ */
+export function parseFilters(params: AdminSearchParams, known: Experience[] = seedExperiences): AdminFilters {
   const mes = monthRange(one(params.mes))
   const anio = yearRange(one(params.anio))
   const atajo = mes ?? anio
@@ -120,8 +127,8 @@ export function parseFilters(params: AdminSearchParams): AdminFilters {
   return {
     from,
     to,
-    experienceId: experiences.some((item) => item.id === experienceId) ? experienceId : null,
-    destination: experiences.some((item) => item.destination === destination) ? destination : null,
+    experienceId: known.some((item) => item.id === experienceId) ? experienceId : null,
+    destination: known.some((item) => item.destination === destination) ? destination : null,
     status: (BOOKING_STATUSES as readonly string[]).includes(status)
       ? (status as BookingStatusFilter)
       : null,

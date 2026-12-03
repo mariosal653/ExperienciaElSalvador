@@ -1,5 +1,5 @@
 import type { Experience } from './data'
-import { getExperienceDetails } from './experience-details'
+import type { Difficulty } from './experience-details'
 import type { ReviewStats } from './reviews/types'
 
 /**
@@ -30,14 +30,29 @@ export function hasRefinements(refine: Refinements): boolean {
   return refine.duration !== 'any' || refine.maxPrice !== null || refine.family || refine.easy
 }
 
-export function applyRefinements(list: Experience[], refine: Refinements): Experience[] {
+/**
+ * Lo mínimo que hace falta de la ficha larga para filtrar: edad y
+ * dificultad. Se manda SOLO esto al navegador —no las ocho fichas enteras,
+ * con itinerarios y galerías— porque es lo único que se usa aquí.
+ */
+export type RefineIndex = Record<string, { minAge: number; difficulty: Difficulty }>
+
+/**
+ * `details` trae la edad mínima y la dificultad por id. Entra por parámetro
+ * desde que el catálogo vive en la base de datos.
+ */
+export function applyRefinements(
+  list: Experience[],
+  refine: Refinements,
+  details: RefineIndex = {},
+): Experience[] {
   return list.filter((item) => {
     if (refine.duration === 'half' && item.durationHours > HALF_DAY_MAX_HOURS) return false
     if (refine.duration === 'full' && item.durationHours <= HALF_DAY_MAX_HOURS) return false
     if (refine.maxPrice !== null && (item.priceUsd === null || item.priceUsd > refine.maxPrice)) return false
-    const details = getExperienceDetails(item.id)
-    if (refine.family && (!details || details.minAge > FAMILY_MAX_AGE)) return false
-    if (refine.easy && details?.difficulty !== 'easy') return false
+    const info = details[item.id]
+    if (refine.family && (!info || info.minAge > FAMILY_MAX_AGE)) return false
+    if (refine.easy && info?.difficulty !== 'easy') return false
     return true
   })
 }

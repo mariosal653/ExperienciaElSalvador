@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import Link from 'next/link'
+import Link from '@/components/i18n/link'
 import { CarFront, Compass, Search } from 'lucide-react'
 import { DestinationField } from './destination-field'
 import { DateField } from './date-field'
@@ -14,6 +14,11 @@ type Props = {
   applied: SearchCriteria | null
   onSearch: (criteria: SearchCriteria) => void
   lang: Locale
+  /**
+   * Las pestañas «Experiencias / Personal Driver» solo tienen sentido en la
+   * portada, donde se elige QUÉ se busca. En el catálogo ya se sabe.
+   */
+  showTabs?: boolean
 }
 
 /**
@@ -35,7 +40,7 @@ const TABS = [
  * criterios. Es el comportamiento que espera cualquiera que haya usado una
  * plataforma de reservas: escribir sin que los resultados salten solos.
  */
-export function SearchPanel({ applied, onSearch, lang }: Props) {
+export function SearchPanel({ applied, onSearch, lang, showTabs = true }: Props) {
   const [draft, setDraft] = useState<SearchCriteria>(applied ?? emptyCriteria)
   const es = lang === 'ES'
 
@@ -60,6 +65,7 @@ export function SearchPanel({ applied, onSearch, lang }: Props) {
         no desplazable, y era la tercera oferta de la casa la que
         desaparecía. Partiéndolas se ven siempre las tres.
       */}
+      {showTabs && (
       <nav
         aria-label={es ? 'Qué quieres reservar' : 'What do you want to book'}
         className="on-dark mb-3 flex flex-wrap gap-2"
@@ -86,6 +92,7 @@ export function SearchPanel({ applied, onSearch, lang }: Props) {
           )
         })}
       </nav>
+      )}
 
       <form
         onSubmit={submit}

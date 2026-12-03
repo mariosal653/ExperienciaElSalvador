@@ -32,7 +32,7 @@ export function TicketValidation({
   ticket: TicketInfo | null
   staffEnabled: boolean
 }) {
-  const { lang, setLang } = useLanguage()
+  const { lang } = useLanguage()
   const es = lang === 'ES'
   const t = (es_: string, en: string) => (es ? es_ : en)
   const router = useRouter()
@@ -118,7 +118,7 @@ export function TicketValidation({
             Experiences in <span className="text-accent">El Salvador</span>
           </span>
           <div className="rounded-full bg-brand p-0.5">
-            <LanguageSwitch lang={lang} onChange={setLang} />
+            <LanguageSwitch />
           </div>
         </div>
 

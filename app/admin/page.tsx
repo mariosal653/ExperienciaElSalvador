@@ -1,5 +1,6 @@
 import { requireAdmin } from '@/lib/admin/session'
 import { parseFilters, type AdminSearchParams } from '@/lib/admin/filters'
+import { getCatalogData } from '@/lib/catalog/source'
 import { getDashboard } from '@/lib/admin/metrics'
 import { completeElapsedBookings } from '@/lib/admin/lifecycle'
 import { DashboardView } from '@/components/admin/dashboard-view'
@@ -33,7 +34,7 @@ export default async function AdminDashboardPage({
   await completeElapsedBookings()
 
   const params = await searchParams
-  const filters = parseFilters(params)
+  const filters = parseFilters(params, (await getCatalogData()).experiences)
   const data = await getDashboard(filters)
   const q = Array.isArray(params.q) ? params.q[0] : params.q
 

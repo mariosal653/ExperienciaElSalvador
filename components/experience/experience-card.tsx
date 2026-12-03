@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/i18n/link'
 import { CalendarCheck, Clock, Heart, MapPin, MessageCircle, ShieldCheck } from 'lucide-react'
 import { Picture } from '@/components/ui/picture'
 import { SharedName, SharedPhoto } from '@/components/ui/shared-transition'

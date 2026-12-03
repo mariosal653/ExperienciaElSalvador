@@ -1,15 +1,5 @@
 import Link from 'next/link'
-import {
-  BarChart3,
-  CalendarClock,
-  CalendarDays,
-  ExternalLink,
-  Receipt,
-  History,
-  KanbanSquare,
-  LayoutDashboard,
-  Ticket,
-} from 'lucide-react'
+import { BarChart3, BookOpen, CalendarClock, CalendarCog, CalendarDays, ExternalLink, History, KanbanSquare, LayoutDashboard, Receipt, Ticket } from 'lucide-react'
 import { SignOutButton } from '@/components/account/sign-out-button'
 import type { AdminUser } from '@/lib/admin/session'
 import { LogoMark } from '@/components/brand/logo-mark'
@@ -37,6 +27,8 @@ const NAV = [
   { href: '/admin#historico', label: 'Ya realizadas', icon: History },
   { href: '/admin#comparativa', label: 'Comparativa', icon: BarChart3 },
   // Página aparte: cuotas mensuales del sitio (desarrollo y hosting).
+  { href: '/admin/catalogo', label: 'Catálogo', icon: BookOpen },
+  { href: '/admin/disponibilidad', label: 'Disponibilidad', icon: CalendarCog },
   { href: '/admin/pagos', label: 'Pagos del sitio', icon: Receipt },
 ] as const
 

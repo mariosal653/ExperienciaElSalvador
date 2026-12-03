@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useLayoutEffect, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/i18n/link'
 import { ArrowRight, ChevronRight, MapPin } from 'lucide-react'
 import { Picture } from '@/components/ui/picture'
 import { useLanguage } from '@/components/i18n/language-provider'
@@ -13,6 +13,7 @@ import { ExperienceCard } from '@/components/experience/experience-card'
 import { useFavorites } from '@/components/favorites/use-favorites'
 import { useReviewStats } from '@/components/reviews/use-review-stats'
 import { destinationPages, getDestinationPage } from '@/lib/destination-details'
+import { useCatalog } from '@/components/catalog/catalog-provider'
 
 /**
  * Vista de un destino. Recibe solo el id: el contenido sale del catálogo
@@ -21,7 +22,9 @@ import { destinationPages, getDestinationPage } from '@/lib/destination-details'
 export function DestinationView({ destinationId }: { destinationId: string }) {
   const { lang } = useLanguage()
   const es = lang === 'ES'
-  const page = getDestinationPage(destinationId)
+  // El catálogo viene del layout, que lo lee de la base de datos.
+  const { experiences: catalog } = useCatalog()
+  const page = getDestinationPage(destinationId, catalog)
   const stats = useReviewStats()
   const { ids: favorites, toggle } = useFavorites()
 
@@ -57,7 +60,7 @@ export function DestinationView({ destinationId }: { destinationId: string }) {
 
   if (!page) return null
 
-  const others = destinationPages().filter((item) => item.destination.id !== destinationId)
+  const others = destinationPages(catalog).filter((item) => item.destination.id !== destinationId)
   const count = page.experiences.length
 
   return (

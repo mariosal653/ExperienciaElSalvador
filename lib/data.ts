@@ -816,9 +816,13 @@ export function matchesCriteria(experience: Experience, criteria: SearchCriteria
 }
 
 /**
- * Catálogo PÚBLICO: lo que se lista en la portada, los destinos, el sitemap
- * y las búsquedas. `experiences` sigue teniendo también las ocultas, para
- * nombrar reservas y opiniones antiguas.
+ * Catálogo PÚBLICO de la SEMILLA.
+ *
+ * Ojo: desde que las experiencias viven en la base de datos, esta constante
+ * ya no es lo que ve el visitante: es el contenido con el que nace la tabla
+ * y el respaldo si la base no responde. Lo que se pinta sale de
+ * lib/catalog/source.ts. `experiences` sigue teniendo también las ocultas,
+ * para nombrar reservas y opiniones antiguas.
  */
 export const catalog: Experience[] = experiences.filter((experience) => !experience.hidden)
 
@@ -827,12 +831,19 @@ export function isBookableOnline(experience: Pick<Experience, 'booking' | 'price
   return experience.booking === 'online' && experience.priceUsd !== null
 }
 
-/** Aplica criterios de búsqueda y filtro de categoría a la vez. */
+/**
+ * Aplica criterios de búsqueda y filtro de categoría a la vez.
+ *
+ * `list` es el catálogo sobre el que filtrar. Entra por parámetro porque
+ * desde que el catálogo vive en la base ya no hay una constante global que
+ * valga para todos: cada página recibe el suyo (ver lib/catalog/source.ts).
+ */
 export function filterExperiences(
   criteria: SearchCriteria,
   category: CategoryId | null,
+  list: Experience[] = catalog,
 ): Experience[] {
-  return catalog.filter((experience) => {
+  return list.filter((experience) => {
     if (category && experience.category !== category) return false
     return matchesCriteria(experience, criteria)
   })

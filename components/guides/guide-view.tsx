@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import Link from 'next/link'
+import Link from '@/components/i18n/link'
 import { ArrowRight, CalendarDays, ChevronRight, Lightbulb, MessageCircle } from 'lucide-react'
 import { Picture } from '@/components/ui/picture'
 import { useLanguage } from '@/components/i18n/language-provider'
@@ -9,7 +9,8 @@ import { useWhatsAppLead } from '@/components/whatsapp/whatsapp-provider'
 import { SiteHeader } from '@/components/site/site-header'
 import { SiteFooter } from '@/components/site/site-footer'
 import { QuoteActions } from '@/components/services/quote-actions'
-import { catalog, experienceName, isBookableOnline } from '@/lib/data'
+import { experienceName, isBookableOnline } from '@/lib/data'
+import { useCatalog } from '@/components/catalog/catalog-provider'
 import { experienceQuoteWhatsApp } from '@/lib/experience-quote'
 import { getService } from '@/lib/services'
 import { getGuide, guides } from '@/lib/guides'
@@ -146,6 +147,7 @@ function ServiceOffer({ serviceId }: { serviceId: string }) {
 function ExperienceOffer({ experienceId }: { experienceId: string }) {
   const { lang } = useLanguage()
   const es = lang === 'ES'
+  const { experiences: catalog } = useCatalog()
   const experience = catalog.find((item) => item.id === experienceId)
   if (!experience) return null
   const online = isBookableOnline(experience)

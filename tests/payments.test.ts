@@ -142,9 +142,11 @@ describe('fechas en hora de El Salvador', () => {
     const now = new Date('2026-09-11T02:00:00Z') // 10 sep, 20:00 en El Salvador
     expect(m.dates.todayInElSalvador(now)).toBe('2026-09-10')
   })
-  it('no se puede reservar para hoy; sí para mañana', () => {
+  it('no se puede reservar para hoy; sí para mañana', async () => {
     const now = new Date('2026-09-11T02:00:00Z')
-    const experience = m.availability.findExperience('atardecer-el-tunco')! // sale todos los días
+    // Asíncrona desde que el catálogo vive en la base de datos; sin base
+    // responde con el catálogo del código (lib/catalog/source.ts).
+    const experience = (await m.availability.findExperience('atardecer-el-tunco'))! // sale todos los días
     expect(m.availability.checkBookableDate(experience, '2026-09-10', now)).toEqual({ ok: false, reason: 'dateTooSoon' })
     expect(m.availability.checkBookableDate(experience, '2026-09-11', now)).toEqual({ ok: true })
   })

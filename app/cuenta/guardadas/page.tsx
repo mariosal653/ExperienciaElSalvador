@@ -2,7 +2,8 @@ import Link from 'next/link'
 import { ArrowRight, MapPin } from 'lucide-react'
 import { prisma } from '@/lib/db'
 import { requireUser } from '@/lib/session'
-import { experiences } from '@/lib/data'
+import { getCatalogData } from '@/lib/catalog/source'
+import type { Experience } from '@/lib/data'
 import { AccountShell } from '@/components/account/account-shell'
 import { RemoveFavoriteButton } from '@/components/favorites/remove-favorite-button'
 
@@ -18,9 +19,10 @@ export default async function SavedPage() {
     orderBy: { createdAt: 'desc' },
     select: { experienceId: true },
   })
+  const { experiences } = await getCatalogData()
   const saved = favorites
     .map((favorite) => experiences.find((item) => item.id === favorite.experienceId))
-    .filter((item): item is (typeof experiences)[number] => item !== undefined)
+    .filter((item): item is Experience => item !== undefined)
 
   return (
     <AccountShell user={user} active="guardadas">

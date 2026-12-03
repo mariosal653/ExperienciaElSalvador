@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/i18n/link'
 import {
   ArrowRight,
   ArrowUpDown,
@@ -38,9 +38,9 @@ import {
   type Refinements,
   type SortKey,
 } from '@/lib/catalog-filters'
-import { destinationPages } from '@/lib/destination-details'
+import { catalogHref } from '@/lib/catalog-query'
+import { useCatalog } from '@/components/catalog/catalog-provider'
 import {
-  catalog,
   emptyCriteria,
   filterExperiences,
   hasActiveCriteria,
@@ -48,9 +48,6 @@ import {
   type Locale,
   type SearchCriteria,
 } from '@/lib/data'
-
-/** Destinos con experiencias; cada uno tiene su página en /destinos/<id>. */
-const DESTINATION_TILES = destinationPages()
 
 const SORT_LABEL: Record<SortKey, Record<Locale, string>> = {
   recommended: { ES: 'Recomendadas', EN: 'Recommended' },
@@ -79,6 +76,9 @@ function formatDate(iso: string, lang: Locale): string {
  */
 export function HomeView() {
   const { lang: language } = useLanguage()
+  // El catálogo llega del layout, que lo lee de la base (ver
+  // lib/catalog/source.ts). Antes era una constante importada del código.
+  const { experiences: catalog, refine: refineIndex, destinations: DESTINATION_TILES } = useCatalog()
   const { ids: favorites, toggle: toggleFavorite } = useFavorites()
   const [onlySaved, setOnlySaved] = useState(false)
   const [refine, setRefine] = useState<Refinements>(emptyRefinements)
@@ -112,13 +112,13 @@ export function HomeView() {
   const results = useMemo(
     () =>
       sortExperiences(
-        applyRefinements(filterExperiences(criteria, null), refine).filter(
+        applyRefinements(filterExperiences(criteria, null, catalog), refine, refineIndex).filter(
           (item) => !onlySaved || favorites.includes(item.id),
         ),
         sort,
         stats,
       ),
-    [criteria, refine, onlySaved, favorites, sort, stats],
+    [catalog, refineIndex, criteria, refine, onlySaved, favorites, sort, stats],
   )
 
   const isFiltered =
@@ -168,7 +168,15 @@ export function HomeView() {
         calendario al salirse del héroe. La imagen y los degradados están en
         `absolute inset-0`, así que no se desbordan por sí solos.
       */}
-      <section id="inicio" className="relative flex min-h-[620px] items-center bg-brand-hero pt-24">
+      {/*
+        En el celular el héroe mide una pantalla EXACTA (100svh, que
+        descuenta la barra del navegador) y su contenido se apoya abajo:
+        así el buscador, que es el botón que hay que pulsar, queda sobre la
+        barra flotante de navegación en vez de debajo de ella. Antes el
+        héroe crecía con el texto y el botón «Buscar» acababa justo en los
+        píxeles de la barra: tapado a medias en todos los teléfonos.
+      */}
+      <section id="inicio" className="relative flex min-h-[620px] items-center bg-brand-hero pt-24 max-md:min-h-[100svh] max-md:items-end">
         {/*
           RESPALDO, no velo: va ANTES de la foto en el orden del documento,
           así que queda DEBAJO de ella y solo se ve si la imagen no carga.
@@ -217,7 +225,7 @@ export function HomeView() {
           desplegables del buscador, así que su z decide si el buscador queda
           por encima de la tira de categorías (capa 20) o por debajo.
         */}
-        <div className="relative z-30 mx-auto w-full max-w-7xl px-5 pb-28 pt-16 lg:px-8">
+        <div className="relative z-30 mx-auto w-full max-w-7xl px-5 pb-28 pt-16 max-md:pb-[calc(8rem+env(safe-area-inset-bottom,0px))] max-md:pt-6 lg:px-8">
           <div className="max-w-2xl text-white">
             <p className="mb-5 flex items-center gap-2 text-sm font-semibold uppercase tracking-[.22em] text-gold-soft"><span className="h-px w-8 bg-gold-soft" />{es ? 'Viaja con propósito' : 'Travel with purpose'}</p>
             <h1 className="text-5xl font-semibold leading-[.98] tracking-[-.04em] md:text-7xl">El Salvador, <em className="font-serif font-normal text-gold-deep">{es ? 'a tu manera.' : 'your way.'}</em></h1>
@@ -420,6 +428,25 @@ export function HomeView() {
             />
           ))}
         </div>
+
+        {/*
+          Puente al catálogo completo. La portada enseña una muestra con
+          filtros que viven en memoria; /experiences es la misma lista con
+          los filtros en la dirección, que es la que se puede compartir,
+          guardar en marcadores e indexar. Se lleva lo que ya se eligió
+          aquí para no empezar de cero.
+        */}
+        {results.length > 0 && (
+          <div className="mt-10 flex justify-center">
+            <Link
+              href={catalogHref({ criteria, refine, sort, saved: onlySaved })}
+              className="inline-flex items-center gap-2 rounded-full border border-brand px-6 py-3.5 text-sm font-bold text-brand transition hover:bg-brand hover:text-white"
+            >
+              {es ? 'Ver el catálogo completo' : 'See the full catalogue'}
+              <ArrowRight size={17} />
+            </Link>
+          </div>
+        )}
 
         {results.length === 0 && (
           <div className="rounded-2xl bg-white p-10 text-center shadow-card">

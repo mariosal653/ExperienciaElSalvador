@@ -1,9 +1,14 @@
-import { catalog as experiences, destinations, type Destination, type Experience, type Locale } from './data'
+import { destinations, type Destination, type Experience, type Locale } from './data'
 
 /**
  * Páginas de destino (/destinos/<id>): texto de presentación y la lista de
  * experiencias de ese destino. Solo existen para los destinos que tienen al
  * menos una experiencia, para no publicar páginas vacías.
+ *
+ * El catálogo entra por parámetro desde que vive en la base de datos: estas
+ * funciones son puras y no deben saber de dónde salen las experiencias. Los
+ * destinos sí siguen en código: son quince, cambian una vez al año y cada
+ * uno tiene su texto de presentación escrito a mano, aquí abajo.
  */
 
 type Text = Record<Locale, string>
@@ -79,7 +84,7 @@ export type DestinationPage = {
 }
 
 /** Destinos con experiencias, en el orden del catálogo. */
-export function destinationPages(): DestinationPage[] {
+export function destinationPages(experiences: Experience[]): DestinationPage[] {
   return destinations
     .map((destination) => {
       const list = experiences.filter((item) => item.destination === destination.name)
@@ -94,8 +99,8 @@ export function destinationPages(): DestinationPage[] {
     .filter((page): page is DestinationPage => page !== null)
 }
 
-export function getDestinationPage(id: string): DestinationPage | null {
-  return destinationPages().find((page) => page.destination.id === id) ?? null
+export function getDestinationPage(id: string, experiences: Experience[]): DestinationPage | null {
+  return destinationPages(experiences).find((page) => page.destination.id === id) ?? null
 }
 
 /** Id (slug) del destino a partir del nombre que usa cada experiencia. */

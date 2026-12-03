@@ -1,5 +1,6 @@
 import { prisma } from '../db'
-import { experiences, type Experience } from '../data'
+import { type Experience } from '../data'
+import { getCatalogData } from '../catalog/source'
 import { todayInElSalvador } from '../dates'
 import type { AdminFilters, PaymentStatusFilter } from './filters'
 
@@ -169,8 +170,12 @@ export type AdminDashboard = {
   ocultasPorFiltro: number
 }
 
-function byId(id: string): Experience | undefined {
-  return experiences.find((item) => item.id === id)
+/**
+ * El catálogo entra por parámetro: ya no es una constante del código, lo
+ * lee cada función de arriba con getCatalogData() (lectura cacheada).
+ */
+function byId(list: Experience[], id: string): Experience | undefined {
+  return list.find((item) => item.id === id)
 }
 
 /**
@@ -222,6 +227,7 @@ function representativePayment(
  */
 export async function getDashboard(filters: AdminFilters): Promise<AdminDashboard> {
   const hoy = todayInElSalvador()
+  const { experiences } = await getCatalogData()
 
   const rows = await prisma.booking.findMany({
     where: whereFrom(filters),
@@ -258,7 +264,7 @@ export async function getDashboard(filters: AdminFilters): Promise<AdminDashboar
 
   const todas: ReservaRow[] = rows.map((row) => {
     const payment = representativePayment(row.payments)
-    const catalogo = byId(row.experienceId)
+    const catalogo = byId(experiences, row.experienceId)
 
     return {
       id: row.id,
@@ -384,7 +390,7 @@ export async function getDashboard(filters: AdminFilters): Promise<AdminDashboar
 
   const salidas: SalidaRow[] = [...salidasMap.values()]
     .map((acc) => {
-      const catalogo = byId(acc.experienceId)
+      const catalogo = byId(experiences, acc.experienceId)
       const override = overrideBy.get(`${acc.experienceId}|${acc.fecha}`)
 
       const capacidad = override?.closed ? 0 : (override?.capacity ?? catalogo?.maxPeople ?? null)
@@ -519,7 +525,8 @@ export async function getReserva(code: string): Promise<ReservaRow | null> {
   if (!row) return null
 
   const payment = representativePayment(row.payments)
-  const catalogo = byId(row.experienceId)
+  const { experiences } = await getCatalogData()
+  const catalogo = byId(experiences, row.experienceId)
 
   return {
     id: row.id,

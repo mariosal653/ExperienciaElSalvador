@@ -1,3 +1,5 @@
+import { stripLocale } from './i18n'
+
 /**
  * Páginas que llevan la barra de navegación inferior en el celular
  * (components/site/mobile-nav.tsx). Son las de descubrir: inicio, destinos,
@@ -12,9 +14,14 @@
  */
 const PREFIXES = ['/destinos/', '/guias/', '/servicios/']
 
+/**
+ * Se compara sobre la ruta SIN el prefijo de idioma: `/es/destinos/x` es la
+ * misma página que `/destinos/x` y lleva la misma barra.
+ */
 export function hasMobileNav(pathname: string | null | undefined): boolean {
   if (!pathname) return false
-  return pathname === '/' || PREFIXES.some((prefix) => pathname.startsWith(prefix))
+  const path = stripLocale(pathname)
+  return path === '/' || PREFIXES.some((prefix) => path.startsWith(prefix))
 }
 
 /**

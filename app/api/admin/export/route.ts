@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { isAdminRequest } from '@/lib/admin/session'
 import { parseFilters, type AdminSearchParams } from '@/lib/admin/filters'
+import { getCatalogData } from '@/lib/catalog/source'
 import { getDashboard } from '@/lib/admin/metrics'
 import { completeElapsedBookings } from '@/lib/admin/lifecycle'
 import { buildExcel, buildPdf, nombreArchivo } from '@/lib/admin/export'
@@ -35,7 +36,7 @@ export async function GET(request: Request) {
   url.searchParams.forEach((value, key) => {
     params[key] = value
   })
-  const filters = parseFilters(params)
+  const filters = parseFilters(params, (await getCatalogData()).experiences)
 
   try {
     // Mismo cierre de reservas vencidas que hace el panel: así el informe

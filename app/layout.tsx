@@ -7,6 +7,8 @@ import { SessionBoundary } from '@/components/auth/session-boundary'
 import { WhatsAppProvider } from '@/components/whatsapp/whatsapp-provider'
 import { WhatsAppWidget } from '@/components/whatsapp/whatsapp-widget'
 import { MobileNav } from '@/components/site/mobile-nav'
+import { CatalogProvider } from '@/components/catalog/catalog-provider'
+import { getCatalogSnapshot } from '@/lib/catalog/source'
 import { getSiteUrl } from '@/lib/site'
 import './globals.css'
 
@@ -94,7 +96,15 @@ export const viewport: Viewport = {
   userScalable: true,
 }
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+/**
+ * El catálogo se lee AQUÍ, una sola vez, y baja a toda la interfaz por
+ * contexto (ver components/catalog/catalog-provider.tsx). La lectura está
+ * cacheada con la etiqueta «catalog», así que las páginas públicas se
+ * siguen generando estáticas y no hay una consulta por visita.
+ */
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const catalog = await getCatalogSnapshot()
+
   return (
     // El idioma por defecto es inglés. LanguageProvider actualiza este
     // atributo cuando el visitante cambia o se recupera su preferencia.
@@ -107,11 +117,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         */}
         <SessionBoundary>
           <LanguageProvider>
-            <WhatsAppProvider>
-              {children}
-              <MobileNav />
-              <WhatsAppWidget />
-            </WhatsAppProvider>
+            <CatalogProvider value={catalog}>
+              <WhatsAppProvider>
+                {children}
+                <MobileNav />
+                <WhatsAppWidget />
+              </WhatsAppProvider>
+            </CatalogProvider>
           </LanguageProvider>
         </SessionBoundary>
         {/*

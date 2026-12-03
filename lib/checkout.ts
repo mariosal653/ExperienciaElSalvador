@@ -95,7 +95,7 @@ export async function createPendingBooking(
   input: CheckoutInput,
   options: { userId: string | null; isTest: boolean },
 ): Promise<{ ok: true; booking: CreatedBooking } | { ok: false; failure: CheckoutFailure }> {
-  const experience = findExperience(input.experienceId)
+  const experience = await findExperience(input.experienceId)
   if (!experience) return { ok: false, failure: { code: 'experienceNotFound', status: 404 } }
   // Las experiencias para cotizar (y las retiradas) no se venden en línea:
   // se cortan aquí, antes de tocar la base, aunque alguien llame a la API a mano.

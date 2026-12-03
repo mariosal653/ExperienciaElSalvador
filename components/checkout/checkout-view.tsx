@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/i18n/link'
 import { AlertTriangle, CalendarDays, Check, Loader2, Lock, MapPin, Minus, Plus, ShieldCheck, Ticket, Users } from 'lucide-react'
 import { Picture } from '@/components/ui/picture'
 import { useLanguage } from '@/components/i18n/language-provider'

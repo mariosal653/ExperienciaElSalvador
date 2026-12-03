@@ -48,7 +48,7 @@ const DOCUMENT_ORDER = ['destinos', 'servicios', 'experiencias', 'ideas']
  * ventana sin sorpresas. El hueco lo reserva el `pt-24` del héroe.
  */
 export function HomeHeader() {
-  const { lang, setLang } = useLanguage()
+  const { lang } = useLanguage()
   const es = lang === 'ES'
   const [scrolled, setScrolled] = useState(false)
 
@@ -199,7 +199,7 @@ export function HomeHeader() {
               <ArrowUp size={14} aria-hidden="true" />
             </a>
           )}
-          <LanguageSwitch lang={lang} onChange={setLang} />
+          <LanguageSwitch />
           <SessionNav />
         </div>
 
@@ -210,7 +210,7 @@ export function HomeHeader() {
           bajar; desde md (tablet) los enlaces vuelven aquí arriba.
         */}
         <div className="flex shrink-0 items-center gap-2 lg:hidden">
-          <LanguageSwitch lang={lang} onChange={setLang} />
+          <LanguageSwitch />
           <SessionNav compact />
         </div>
       </div>

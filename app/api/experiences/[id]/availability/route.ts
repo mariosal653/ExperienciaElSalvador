@@ -16,7 +16,7 @@ const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const experience = findExperience(id)
+  const experience = await findExperience(id)
   if (!experience || experience.booking !== 'online' || experience.priceUsd === null || experience.hidden) {
     return NextResponse.json({ ok: false, code: 'experienceNotFound' }, { status: 404 })
   }

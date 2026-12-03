@@ -8,21 +8,21 @@ import { experienceDetails } from '../lib/experience-details'
 
 describe('filtros del catálogo', () => {
   it('sin filtros devuelve todo', () => {
-    expect(applyRefinements(experiences, emptyRefinements)).toHaveLength(experiences.length)
+    expect(applyRefinements(experiences, emptyRefinements, experienceDetails)).toHaveLength(experiences.length)
   })
 
   it('medio día y día completo se reparten el catálogo sin solaparse', () => {
-    const half = applyRefinements(experiences, { ...emptyRefinements, duration: 'half' })
-    const full = applyRefinements(experiences, { ...emptyRefinements, duration: 'full' })
+    const half = applyRefinements(experiences, { ...emptyRefinements, duration: 'half' }, experienceDetails)
+    const full = applyRefinements(experiences, { ...emptyRefinements, duration: 'full' }, experienceDetails)
     expect(half.length + full.length).toBe(experiences.length)
     expect(half.every((item) => item.durationHours <= 5)).toBe(true)
   })
 
   it('precio máximo, familias y dificultad', () => {
-    expect(applyRefinements(experiences, { ...emptyRefinements, maxPrice: 30 }).every((item) => item.priceUsd !== null && item.priceUsd <= 30)).toBe(true)
-    const family = applyRefinements(experiences, { ...emptyRefinements, family: true })
+    expect(applyRefinements(experiences, { ...emptyRefinements, maxPrice: 30 }, experienceDetails).every((item) => item.priceUsd !== null && item.priceUsd <= 30)).toBe(true)
+    const family = applyRefinements(experiences, { ...emptyRefinements, family: true }, experienceDetails)
     expect(family.map((item) => item.id)).not.toContain('volcan-izalco')
-    const easy = applyRefinements(experiences, { ...emptyRefinements, easy: true })
+    const easy = applyRefinements(experiences, { ...emptyRefinements, easy: true }, experienceDetails)
     expect(easy.every((item) => experienceDetails[item.id]?.difficulty === 'easy')).toBe(true)
   })
 })
@@ -50,7 +50,7 @@ describe('orden', () => {
 
 describe('destinos', () => {
   it('cada experiencia pertenece a un destino con página', () => {
-    const pages = new Set(destinationPages().map((page) => page.destination.id))
+    const pages = new Set(destinationPages(experiences).map((page) => page.destination.id))
     for (const experience of experiences) {
       const id = destinationIdByName(experience.destination)
       expect(id && pages.has(id)).toBe(true)

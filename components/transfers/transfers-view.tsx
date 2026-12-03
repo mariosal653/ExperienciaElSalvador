@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/i18n/link'
 import { ArrowDown, ArrowRight, CalendarX, Car, Clock, Hourglass, MessageCircle, Plane, Users } from 'lucide-react'
 import { Picture } from '@/components/ui/picture'
 import { SiteHeader } from '@/components/site/site-header'

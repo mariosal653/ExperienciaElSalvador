@@ -463,3 +463,74 @@ model ServiceFeePayment {
   @@unique([month, concept])
   @@map("service_fee_payments")
 }
+
+// ---------------------------------------------------------------------
+// Catálogo
+// ---------------------------------------------------------------------
+//
+// Las experiencias vivían SOLO en lib/data.ts: añadir un tour, cambiar un
+// precio o retirar una salida obligaba a editar código y desplegar. Aquí
+// pasan a la base, editables desde /admin/catalogo.
+//
+// lib/data.ts NO desaparece: sigue siendo la semilla (el contenido con el
+// que nace la tabla) y el respaldo si la base no responde durante el build.
+// Ver lib/catalog/source.ts.
+
+/// Una experiencia del catálogo público.
+model CatalogExperience {
+  /// Slug. Es la URL (/experiences/<id>) y la clave en reservas y opiniones.
+  id String @id
+
+  /// Nombre canónico en español: el que se guarda en la reserva y en el panel.
+  title String
+
+  nameEs String
+  nameEn String
+
+  /// Debe coincidir con el nombre de un destino de lib/data.ts.
+  destination String
+  /// 'playas' | 'volcanes' | 'cultura' | 'aventura'
+  category String
+  /// 'online' (se paga en la web) | 'quote' (se cotiza por WhatsApp)
+  booking String
+
+  /// Precio por persona en USD. Null = «a consultar».
+  priceUsd      Int?
+  durationHours Int
+  maxPeople     Int
+  /// Días en que sale. 0 = domingo … 6 = sábado.
+  weekdays      Int[]
+
+  image      String
+  imageAltEs String
+  imageAltEn String
+
+  /// Etiqueta dorada sobre la foto. Las dos o ninguna.
+  tagEs String?
+  tagEn String?
+
+  descriptionEs String
+  descriptionEn String
+  highlightsEs  String[]
+  highlightsEn  String[]
+
+  /// Retirada del catálogo público. Se conserva porque puede haber
+  /// reservas y opiniones antiguas que la nombran.
+  hidden            Boolean @default(false)
+  transportIncluded Boolean @default(false)
+  /// Si está oculta, a qué experiencia lleva su ficha antigua.
+  replacedBy        String?
+
+  /// Orden editorial: es el de «Recomendadas».
+  position Int
+
+  /// Ficha larga (itinerario, qué incluye, punto de encuentro, galería).
+  /// JSON con la forma de ExperienceDetails, en lib/experience-details.ts.
+  details Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hidden, position])
+  @@map("catalog_experience")
+}

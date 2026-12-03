@@ -6,7 +6,6 @@
  * solo dice qué experiencia, qué fecha y cuántas personas.
  */
 
-import { experiences } from './data'
 
 export type PriceBreakdown = {
   unitPriceCents: number
@@ -83,13 +82,6 @@ export function quote(
 /** Total redondeado al dólar y sin separador de miles, para las celdas del calendario: «$180». */
 export function formatWholeDollars(cents: number): string {
   return `$${Math.round(cents / 100)}`
-}
-
-/** Precio del catálogo, en centavos. `null` si la experiencia no existe. */
-export function getExperiencePriceCents(experienceId: string): number | null {
-  const experience = experiences.find((item) => item.id === experienceId)
-  // Las que son para cotizar no tienen precio cobrable en la web.
-  return experience ? unitPriceCentsFor(experience) : null
 }
 
 export function formatCents(cents: number, currency = 'USD'): string {

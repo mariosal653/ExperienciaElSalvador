@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic'
 
 export async function GET(request: Request) {
   const url = new URL(request.url)
-  const experience = findExperience(url.searchParams.get('experienceId') ?? '')
+  const experience = await findExperience(url.searchParams.get('experienceId') ?? '')
   const date = url.searchParams.get('date') ?? ''
 
   if (!experience) return NextResponse.json({ ok: false, code: 'experienceNotFound' }, { status: 404 })

@@ -1,90 +1,86 @@
 'use client'
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react'
+import { usePathname } from 'next/navigation'
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Locale } from '@/lib/data'
+import { HTML_LANG, LOCALE_COOKIE, localeFromPathname, withLocale } from '@/lib/i18n'
 
 /**
  * Idioma de la interfaz.
  *
- * El sitio arranca en INGLÉS porque el visitante principal es el viajero
- * internacional. La preferencia se guarda en localStorage y sobrevive a la
- * navegación y a futuras visitas.
+ * Lo manda la URL: `/es/...` es español y todo lo demás es inglés, que es
+ * el idioma por defecto del sitio. Antes era estado del cliente guardado
+ * en localStorage, y eso dejaba la página en español bajo una dirección y
+ * unos metadatos ingleses: ni se podía compartir, ni Google la veía.
  *
- * Se inicializa siempre en 'EN' y la preferencia guardada se aplica en un
- * efecto: leer localStorage durante el render provocaría un desajuste de
- * hidratación, porque el servidor no tiene acceso a él.
+ * Las páginas privadas (checkout, cuenta, reserva, acceso) no se duplican
+ * en dos árboles, así que ahí manda la cookie que deja escrita el cambio
+ * de idioma. Es una cookie y no localStorage porque el servidor también la
+ * lee para redirigir la portada al idioma del visitante.
  */
 
-const STORAGE_KEY = 'experience-sv-lang'
 const DEFAULT_LOCALE: Locale = 'EN'
 
 type LanguageContextValue = {
   lang: Locale
-  setLang: (lang: Locale) => void
-  toggle: () => void
+  /** La ruta actual en el otro idioma, para el selector. */
+  hrefFor: (locale: Locale) => string
+  /** ¿La URL manda, o estamos en una página que sigue la cookie? */
+  fromUrl: boolean
 }
 
 const LanguageContext = createContext<LanguageContextValue>({
   lang: DEFAULT_LOCALE,
-  setLang: () => {},
-  toggle: () => {},
+  hrefFor: () => '/',
+  fromUrl: true,
 })
 
 function isLocale(value: unknown): value is Locale {
   return value === 'ES' || value === 'EN'
 }
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Locale>(DEFAULT_LOCALE)
+function readCookie(): Locale | null {
+  if (typeof document === 'undefined') return null
+  const match = document.cookie.match(/(?:^|;\s*)lang=(EN|ES)/)
+  return match && isLocale(match[1]) ? match[1] : null
+}
 
-  // Recupera la preferencia una vez montado en el cliente.
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname() ?? '/'
+  const urlLocale = localeFromPathname(pathname)
+
+  // En las páginas que no se duplican el idioma sale de la cookie, que no
+  // existe en el servidor: se arranca en inglés y se corrige al montar,
+  // igual que antes, para no romper la hidratación.
+  const [cookieLocale, setCookieLocale] = useState<Locale>(DEFAULT_LOCALE)
+
   useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(STORAGE_KEY)
-      if (isLocale(stored) && stored !== DEFAULT_LOCALE) {
-        setLangState(stored)
-      }
-    } catch {
-      // Modo privado o almacenamiento bloqueado: se queda en el idioma por defecto.
-    }
+    const stored = readCookie()
+    if (stored) setCookieLocale(stored)
   }, [])
 
-  // Mantiene <html lang> sincronizado: lo usan los lectores de pantalla y
-  // los buscadores para saber en qué idioma está la página.
+  const lang = urlLocale ?? cookieLocale
+
+  // La cookie sigue a la URL: así el checkout y la cuenta continúan en el
+  // idioma en el que el visitante venía navegando.
   useEffect(() => {
-    document.documentElement.lang = lang === 'ES' ? 'es' : 'en'
+    if (!urlLocale) return
+    document.cookie = `${LOCALE_COOKIE}=${urlLocale}; path=/; max-age=31536000; samesite=lax`
+  }, [urlLocale])
+
+  // <html lang> correcto: lo usan los lectores de pantalla y los buscadores.
+  useEffect(() => {
+    document.documentElement.lang = HTML_LANG[lang]
   }, [lang])
 
-  const setLang = useCallback((next: Locale) => {
-    setLangState(next)
-    try {
-      window.localStorage.setItem(STORAGE_KEY, next)
-    } catch {
-      // Sin almacenamiento: el idioma dura lo que dure la pestaña.
-    }
-  }, [])
-
-  const toggle = useCallback(() => {
-    setLangState((current) => {
-      const next: Locale = current === 'EN' ? 'ES' : 'EN'
-      try {
-        window.localStorage.setItem(STORAGE_KEY, next)
-      } catch {
-        // idem
-      }
-      return next
-    })
-  }, [])
-
-  const value = useMemo(() => ({ lang, setLang, toggle }), [lang, setLang, toggle])
+  const value = useMemo<LanguageContextValue>(
+    () => ({
+      lang,
+      fromUrl: urlLocale !== null,
+      hrefFor: (locale) => withLocale(pathname, locale),
+    }),
+    [lang, pathname, urlLocale],
+  )
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
 }

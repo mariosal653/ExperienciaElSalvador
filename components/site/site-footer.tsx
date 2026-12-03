@@ -1,12 +1,13 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/i18n/link'
 import { Mail, MapPin, MessageCircle } from 'lucide-react'
 import { useLanguage } from '@/components/i18n/language-provider'
 import { LogoMark } from '@/components/brand/logo-mark'
 import { FacebookIcon, InstagramIcon } from '@/components/reviews/platform-icons'
 import { CONTACT_EMAIL, GOOGLE_PROFILE_URL, SOCIAL_LINKS } from '@/lib/contact'
-import { catalog, experienceName } from '@/lib/data'
+import { experienceName } from '@/lib/data'
+import { useCatalog } from '@/components/catalog/catalog-provider'
 import { guides } from '@/lib/guides'
 import { transferRoutes } from '@/lib/transfers'
 import { buildWhatsAppUrl, whatsappConfig } from '@/lib/whatsapp'
@@ -14,7 +15,6 @@ import { buildWhatsAppUrl, whatsappConfig } from '@/lib/whatsapp'
 const SOCIAL_ICONS = { instagram: InstagramIcon, facebook: FacebookIcon } as const
 
 /** Los tours con transporte incluido (los del documento «Tours y precios»): son los que el pie destaca. */
-const FEATURED_TOURS = catalog.filter((item) => item.transportIncluded)
 
 /**
  * Pie común, en el verde de marca y a cuatro columnas (estructura inspirada
@@ -36,8 +36,16 @@ const FEATURED_TOURS = catalog.filter((item) => item.transportIncluded)
 export function SiteFooter() {
   const { lang } = useLanguage()
   const es = lang === 'ES'
+  // Los tours destacados salen del catálogo vivo: al publicar uno nuevo con
+  // transporte incluido aparece aquí sin tocar código.
+  const { experiences: catalog } = useCatalog()
+  const featuredTours = catalog.filter((item) => item.transportIncluded)
 
   const legal = [
+    // La página de «Quiénes somos» encabeza la columna que ya se llamaba
+    // así: el encabezado existía desde el principio y no llevaba a ningún
+    // sitio.
+    { href: '/about', label: es ? 'Quiénes somos' : 'About us' },
     { href: '/legal/terms', label: es ? 'Términos y condiciones' : 'Terms and conditions' },
     { href: '/legal/cancellation', label: es ? 'Política de cancelación' : 'Cancellation policy' },
     { href: '/legal/privacy', label: es ? 'Política de privacidad' : 'Privacy policy' },
@@ -122,11 +130,18 @@ export function SiteFooter() {
         <div>
           <h2 className={heading}>{es ? 'Tours más populares' : 'Most popular tours'}</h2>
           <ul className="mt-3 grid gap-2">
-            {FEATURED_TOURS.map((tour) => (
+            {featuredTours.map((tour) => (
               <li key={tour.id} className={bullet}>
                 <Link href={`/experiences/${tour.id}`} className={link}>{experienceName(tour, lang)}</Link>
               </li>
             ))}
+            {/* Puerta al catálogo completo: el pie es donde se busca cuando
+                lo de arriba no era lo que se quería. */}
+            <li className={bullet}>
+              <Link href="/experiences" className={`${link} font-semibold text-white`}>
+                {es ? 'Ver todas las experiencias' : 'See all experiences'}
+              </Link>
+            </li>
           </ul>
 
           <h2 className={`${heading} mt-8`}>{es ? 'Traslados al aeropuerto' : 'Airport transfers'}</h2>

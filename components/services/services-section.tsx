@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/i18n/link'
 import { ArrowRight, Check, Clock, Fuel, Hourglass, Languages, Plane, Snowflake, Users } from 'lucide-react'
 import { Picture } from '@/components/ui/picture'
 import { QuoteActions } from '@/components/services/quote-actions'

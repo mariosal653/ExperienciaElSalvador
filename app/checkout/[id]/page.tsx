@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
-import { experiences, isBookableOnline } from '@/lib/data'
+import { isBookableOnline } from '@/lib/data'
+import { findExperienceById } from '@/lib/catalog/source'
 import { getUser } from '@/lib/session'
 import { prisma } from '@/lib/db'
 import { getUsableWelcomeBenefit, releaseStaleReservation } from '@/lib/benefits'
@@ -32,7 +33,7 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
   const { id } = await params
   const query = await searchParams
 
-  const experience = experiences.find((item) => item.id === id)
+  const experience = await findExperienceById(id)
   if (!experience) notFound()
   // Las que son para cotizar no tienen checkout: su ficha ofrece WhatsApp y correo.
   if (!isBookableOnline(experience)) redirect(`/experiences/${experience.id}`)

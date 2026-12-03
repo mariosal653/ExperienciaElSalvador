@@ -8,6 +8,7 @@ import { useWhatsAppLead } from '@/components/whatsapp/whatsapp-provider'
 import { WhatsAppGlyph } from '@/components/whatsapp/whatsapp-widget'
 import { buildWhatsAppUrl } from '@/lib/whatsapp'
 import { hasMobileNav } from '@/lib/mobile-nav'
+import { stripLocale, withLocale } from '@/lib/i18n'
 
 type Item = 'experiencias' | 'destinos' | 'driver'
 
@@ -35,7 +36,9 @@ export function MobileNav() {
   const { lang } = useLanguage()
   const { lead } = useWhatsAppLead()
   const es = lang === 'ES'
-  const home = pathname === '/'
+  // La ruta sin el prefijo de idioma: `/es` también es la portada.
+  const path = stripLocale(pathname ?? '')
+  const home = path === '/'
 
   // En el inicio se resalta la sección que se está leyendo.
   const [section, setSection] = useState<Item | null>(null)
@@ -57,18 +60,18 @@ export function MobileNav() {
 
   if (!hasMobileNav(pathname)) return null
 
-  const active: Item | null = pathname?.startsWith('/servicios/personal-driver')
+  const active: Item | null = path.startsWith('/servicios/personal-driver')
     ? 'driver'
-    : pathname?.startsWith('/destinos/')
+    : path.startsWith('/destinos/')
       ? 'destinos'
       : home
         ? section
         : null
 
   const items: { id: Item; href: string; label: string; icon: typeof Compass }[] = [
-    { id: 'experiencias', href: home ? '#experiencias' : '/#experiencias', label: es ? 'Explorar' : 'Explore', icon: Compass },
-    { id: 'destinos', href: home ? '#destinos' : '/#destinos', label: es ? 'Destinos' : 'Destinations', icon: MapPin },
-    { id: 'driver', href: '/servicios/personal-driver', label: 'Driver', icon: CarFront },
+    { id: 'experiencias', href: home ? '#experiencias' : withLocale('/#experiencias', lang), label: es ? 'Explorar' : 'Explore', icon: Compass },
+    { id: 'destinos', href: home ? '#destinos' : withLocale('/#destinos', lang), label: es ? 'Destinos' : 'Destinations', icon: MapPin },
+    { id: 'driver', href: withLocale('/servicios/personal-driver', lang), label: 'Driver', icon: CarFront },
   ]
 
   const itemClass = 'flex min-h-12 min-w-16 flex-col items-center justify-center gap-0.5 rounded-full px-3 text-[11px] font-semibold transition'
