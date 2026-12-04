@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react'
-import { deleteExperience, moveExperience, toggleHidden } from '@/app/admin/catalogo/actions'
+import { deleteExperience, moveExperience, toggleHidden } from '@/lib/admin/catalog-actions'
 import type { Experience } from '@/lib/data'
 
 /**

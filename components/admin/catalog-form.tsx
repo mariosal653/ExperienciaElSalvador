@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useActionState } from 'react'
 import { ArrowLeft, Loader2, Save } from 'lucide-react'
-import { saveExperience, type SaveState } from '@/app/admin/catalogo/actions'
+import { saveExperience, type SaveState } from '@/lib/admin/catalog-actions'
 import { categories, destinations } from '@/lib/data'
 import {
   fromLines,

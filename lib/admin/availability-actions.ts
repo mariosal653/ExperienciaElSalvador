@@ -10,6 +10,8 @@ import { seatsTaken } from '@/lib/availability'
 /**
  * Abrir, cerrar y ajustar el cupo de una salida.
  *
+ * Viven en lib/ y no junto a la página: ver lib/admin/catalog-actions.ts.
+ *
  * Cada acción vuelve a comprobar el rol ADMIN contra la base: que el botón
  * solo se pinte en /admin no protege nada, una acción de servidor se puede
  * llamar a mano. También se valida que la experiencia exista y que la

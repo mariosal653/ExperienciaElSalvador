@@ -54,7 +54,12 @@ export function ReviewsSection() {
   const hasReviews = reviews.length > 0
 
   return (
-    <section id="opiniones" className="bg-surface-mint py-20">
+    /*
+      `pb-10`, no `pb-20`: la sección que sigue en la portada comparte este
+      mismo fondo y abre con otros 80 px. Sumados daban 160 px de banda
+      vacía del mismo color, que no se lee como respiro sino como un hueco.
+    */
+    <section id="opiniones" className="bg-surface-mint pb-10 pt-20">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>

@@ -111,7 +111,8 @@ export function AboutView() {
 
   return (
     <main className="min-h-screen bg-cream text-brand">
-      <SiteHeader />
+      {/* Flotante: el héroe es verde macizo y llega hasta arriba. Ver SiteHeader. */}
+      <SiteHeader floating />
 
       {/* Héroe -------------------------------------------------------- */}
       <section className="relative overflow-hidden bg-brand text-white">
@@ -121,7 +122,7 @@ export function AboutView() {
           aria-hidden="true"
           className="absolute inset-0 bg-[radial-gradient(60rem_30rem_at_15%_-10%,rgba(244,196,94,.16),transparent_60%),radial-gradient(45rem_28rem_at_95%_110%,rgba(37,169,159,.18),transparent_65%)]"
         />
-        <div className="relative mx-auto max-w-7xl px-5 pb-20 pt-10 lg:px-8">
+        <div className="relative mx-auto max-w-7xl px-5 pb-20 pt-24 lg:px-8">
           <LogoMark tone="onDark" className="h-16 w-auto" />
           <p className="mb-3 mt-7 flex items-center gap-2 text-sm font-semibold uppercase tracking-[.22em] text-gold-soft">
             <span className="h-px w-8 bg-gold-soft" />

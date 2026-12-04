@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { CalendarX2, Lock, LockOpen, RotateCcw, Users } from 'lucide-react'
 import type { Board } from '@/lib/admin/availability'
 import { shiftMonth } from '@/lib/admin/availability'
-import { clearOverride, closeDate, openDate, setCapacity } from '@/app/admin/disponibilidad/actions'
+import { clearOverride, closeDate, openDate, setCapacity } from '@/lib/admin/availability-actions'
 import type { Experience } from '@/lib/data'
 
 /**

@@ -65,7 +65,8 @@ export function DestinationView({ destinationId }: { destinationId: string }) {
 
   return (
     <div className="min-h-screen bg-cream text-brand">
-      <SiteHeader />
+      {/* Flotante: el héroe es una foto a sangre. Ver SiteHeader. */}
+      <SiteHeader floating />
 
       <section className="on-dark relative flex min-h-[340px] items-end overflow-hidden bg-brand-hero md:min-h-[420px]">
         <DestinationPhoto id={page.destination.id} className="absolute inset-0">

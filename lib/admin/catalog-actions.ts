@@ -10,6 +10,11 @@ import { readCatalogForm, readDetailsForm } from '@/lib/admin/catalog-form'
 /**
  * Alta, edición y baja de experiencias.
  *
+ * Viven en lib/ y no junto a la página porque el árbol de rutas está
+ * partido en grupos por idioma (app/(en)/…): importarlas desde ahí metería
+ * el nombre del grupo en la ruta de importación de los componentes, que no
+ * tienen por qué saber nada de eso.
+ *
  * Cada acción comprueba el rol ADMIN contra la base: que el formulario
  * solo se pinte en /admin no protege nada, una acción de servidor se puede
  * llamar a mano.
