@@ -274,7 +274,7 @@ export function HomeView() {
               <li key={tile.destination.id}>
                 <Link
                   href={`/destinos/${tile.destination.id}`}
-                  className="group relative block h-40 w-full overflow-hidden rounded-2xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                  className="group relative block h-40 w-full overflow-hidden rounded-2xl text-left text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
                 >
                   {/* Foto y nombre se transforman en el héroe de /destinos/[id]: ver DestinationPhoto. */}
                   <DestinationPhoto id={tile.destination.id} className="absolute inset-0 overflow-hidden rounded-2xl">
