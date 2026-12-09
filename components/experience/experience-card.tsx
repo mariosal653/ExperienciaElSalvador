@@ -48,6 +48,8 @@ export function ExperienceCard({
   const bookHref = `/checkout/${item.id}${bookQuery ? `?${bookQuery}` : ''}`
   /** Los dos tours del Volcán de Santa Ana se reservan aquí; el resto se cotiza por WhatsApp o correo. */
   const online = isBookableOnline(item)
+  /** Sin precio no se muestra «Precio a consultar»: el botón ocupa el pie entero, para que todas las tarjetas queden alineadas. */
+  const wide = item.priceUsd === null
   /**
    * Al pulsar, la foto y el nombre vuelan hasta la galería y el título del
    * detalle. Solo la tarjeta pulsada recibe nombre de transición: ver
@@ -56,9 +58,11 @@ export function ExperienceCard({
    */
   const [leaving, setLeaving] = useState(false)
   const leave = () => setLeaving(true)
+  /** Cuenta las pulsaciones del corazón: cada una reinicia el pulso (ver globals.css). */
+  const [heartPulse, setHeartPulse] = useState(0)
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl bg-surface shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl bg-surface shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover">
       {/*
         Proporción fija para todas las tarjetas: las fotos del catálogo van
         de 4:3 a 2:3 y, con una altura suelta, la cuadrícula se descuadraba
@@ -87,12 +91,17 @@ export function ExperienceCard({
           </span>
         )}
         <button
-          onClick={() => onToggleSave(item.id)}
+          onClick={() => {
+            setHeartPulse((count) => count + 1)
+            onToggleSave(item.id)
+          }}
           aria-pressed={saved}
-          className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-surface/90 text-brand shadow-sm backdrop-blur-sm transition hover:scale-110 hover:bg-surface"
+          className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-surface/90 text-brand shadow-sm backdrop-blur-sm transition hover:scale-110 hover:bg-surface active:scale-[0.96]"
           aria-label={`${es ? 'Guardar' : 'Save'} ${name}`}
         >
-          <Heart size={17} fill={saved ? 'var(--color-accent)' : 'none'} className={saved ? 'text-accent' : ''} />
+          <span key={heartPulse} className={heartPulse ? 'heart-pop grid place-items-center' : 'grid place-items-center'}>
+            <Heart size={17} fill={saved ? 'var(--color-accent)' : 'none'} className={saved ? 'text-accent' : ''} />
+          </span>
         </button>
       </div>
 
@@ -106,13 +115,13 @@ export function ExperienceCard({
         </div>
 
         <SharedName name={`experiencia-nombre-${item.id}`} enabled={leaving}>
-          <h3 className="text-lg font-bold leading-snug text-brand">
+          <h3 className="line-clamp-2 min-h-[3.1rem] text-lg font-bold leading-snug text-brand">
             <Link href={detailHref} onClick={leave} className="transition hover:text-accent">{name}</Link>
           </h3>
         </SharedName>
 
         {/* Apoyo: dos datos en una sola línea de chips, no cuatro renglones. */}
-        <ul className="mt-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px]">
+        <ul className="mt-2.5 flex min-h-[5.125rem] content-start flex-wrap items-start gap-x-1.5 gap-y-1 text-[11px]">
           <li className="flex items-center gap-1 rounded-full bg-surface-soft px-2 py-1 text-muted">
             <Clock size={12} aria-hidden="true" />
             {item.durationHours} {es ? 'horas' : 'hours'}
@@ -144,10 +153,10 @@ export function ExperienceCard({
           chips se partía en dos. Con el hueco absorbido en este punto, el
           pie se apoya en el fondo con su ritmo intacto (mt-4 + pt-3).
         */}
-        <p className="mb-auto mt-2.5 flex min-h-4 items-center gap-1.5 text-xs text-muted">
+        <p className="mb-auto mt-2.5 flex min-h-[2.25rem] items-start gap-1.5 text-xs text-muted">
           <CalendarCheck size={13} className="text-faint" aria-hidden="true" />
           {!online ? (
-            <span>{es ? 'Fecha y precio se confirman por WhatsApp o correo' : 'Date and price confirmed by WhatsApp or email'}</span>
+            <span className="line-clamp-2">{es ? 'Fecha y precio se confirman por WhatsApp o correo' : 'Date and price confirmed by WhatsApp or email'}</span>
           ) : next ? (
             <span>{es ? 'Próxima salida: ' : 'Next departure: '}<strong className="font-semibold text-brand">{departureLabel(next, lang, now ?? undefined)}</strong></span>
           ) : (
@@ -155,23 +164,20 @@ export function ExperienceCard({
           )}
         </p>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line-soft pt-3">
-          {item.priceUsd === null ? (
-            <strong className="text-sm font-bold text-brand">{es ? 'Precio a consultar' : 'Price on request'}</strong>
-          ) : (
-            <span className="flex items-baseline gap-1">
+        <div className="mt-4 flex min-h-[4.25rem] items-center justify-between gap-2 border-t border-line-soft pt-3">
+          {item.priceUsd === null ? null : (
+            <span className="flex flex-col">
               <span className="text-[11px] text-muted">{es ? 'Desde' : 'From'}</span>
-              <strong className="text-xl font-extrabold leading-none text-brand">${item.priceUsd}</strong>
-              <span className="text-[11px] text-muted">
-                {es ? '/ persona' : '/ person'}
-                {!online && (es ? ' · por confirmar' : ' · to be confirmed')}
+              <span className="flex items-baseline gap-1">
+                <strong className="text-xl font-extrabold leading-none text-brand">${item.priceUsd}</strong>
+                <span className="text-[11px] text-muted">{es ? '/ persona' : '/ person'}</span>
               </span>
             </span>
           )}
           {online ? (
             <a
               href={bookHref}
-              className="rounded-full bg-accent px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-accent-dark"
+              className={`rounded-full bg-accent px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-accent-dark ${wide ? 'w-full text-center' : ''}`}
             >
               {es ? 'Reservar' : 'Book Now'}
             </a>
@@ -180,7 +186,7 @@ export function ExperienceCard({
               href={experienceQuoteWhatsApp(item, lang)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-accent px-3.5 py-1.5 text-xs font-bold text-accent transition hover:bg-accent hover:text-white"
+              className={`inline-flex items-center justify-center gap-1.5 rounded-full border border-accent px-3.5 py-1.5 text-xs font-bold text-accent transition hover:bg-accent hover:text-white ${wide ? 'w-full' : ''}`}
             >
               <MessageCircle size={13} aria-hidden="true" />
               {es ? 'Cotizar' : 'Get a quote'}

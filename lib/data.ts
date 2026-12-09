@@ -229,9 +229,9 @@ export const experiences: Experience[] = [
     name: { ES: 'Volcán de Santa Ana + Lago de Coatepeque en jetsky', EN: 'Santa Ana Volcano + Lake Coatepeque by Jet Ski' },
     destination: 'Lago de Coatepeque',
     category: 'aventura',
-    // Sin precio en el documento: se publica «a consultar» y se cotiza.
+    // Precio provisional por validar: igual que el tour de Los Almendros (12 h, $150).
     booking: 'quote',
-    priceUsd: null,
+    priceUsd: 150,
     durationHours: 10,
     image: '/img/reels/coatepeque.jpg',
     imageAlt: { ES: 'Lago de Coatepeque visto desde lo alto de la caldera', EN: 'Lake Coatepeque seen from the caldera rim' },
@@ -677,8 +677,8 @@ export const experiences: Experience[] = [
     destination: 'Joya de Cerén',
     category: 'cultura',
     booking: 'quote',
-    // Sin precio de referencia todavía: se muestra «Precio a consultar».
-    priceUsd: null,
+    // Precio provisional por validar: similar a Cascadas de Tamanique (5 h, $35) con guía local.
+    priceUsd: 40,
     durationHours: 5,
     image: '/img/experiences/joya-de-ceren.jpg',
     imageAlt: {
@@ -705,7 +705,8 @@ export const experiences: Experience[] = [
     destination: 'El Imposible',
     category: 'aventura',
     booking: 'quote',
-    priceUsd: null,
+    // Precio provisional por validar: parque de día completo, entre Amanecer en Conchagua ($55) y Santa Ana ($85).
+    priceUsd: 60,
     durationHours: 10,
     image: '/img/experiences/el-imposible.jpg',
     imageAlt: {

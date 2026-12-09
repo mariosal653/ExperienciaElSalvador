@@ -30,7 +30,7 @@ export function ReviewCard({ review, lang }: { review: Review; lang: Locale }) {
   const date = review.relativeTime ?? formatDate(review.publishedAt, lang)
 
   return (
-    <article className="flex h-full min-w-[17rem] max-w-[22rem] shrink-0 snap-start flex-col rounded-2xl bg-white p-5 shadow-card sm:min-w-[19rem]">
+    <article className="flex h-[25rem] w-[17.5rem] shrink-0 snap-start flex-col rounded-2xl bg-white p-5 shadow-card sm:w-[22rem]">
       <header className="flex items-start gap-3">
         {review.authorPhoto ? (
           <img
@@ -90,7 +90,8 @@ export function ReviewCard({ review, lang }: { review: Review; lang: Locale }) {
         </p>
       )}
 
-      <p className="mt-2.5 line-clamp-6 text-sm leading-relaxed text-muted">{review.text}</p>
+      {/* flex-1: el texto ocupa el hueco y empuja el pie de cada tarjeta al mismo nivel. */}
+      <p className="mt-2.5 line-clamp-6 flex-1 text-sm leading-relaxed text-muted">{review.text}</p>
 
       {review.verified && (
         <p className="mt-3 flex items-center gap-1.5 text-[11px] font-bold text-success">

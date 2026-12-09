@@ -33,8 +33,9 @@ describe('orden', () => {
     const sorted = sortExperiences(experiences, 'priceAsc', null)
     const prices = experiences.flatMap((item) => (item.priceUsd === null ? [] : [item.priceUsd]))
     expect(sorted[0].priceUsd).toBe(Math.min(...prices))
-    // «Precio a consultar» va al final.
-    expect(sorted.at(-1)?.priceUsd).toBeNull()
+    // Las que no tienen precio, si las hay, van al final.
+    const sortedPrices = sorted.map((item) => item.priceUsd ?? Infinity)
+    expect(sortedPrices).toEqual([...sortedPrices].sort((a, b) => a - b))
     expect(experiences.map((item) => item.id)).toEqual(before)
   })
 
@@ -80,9 +81,9 @@ describe('tours en línea y experiencias para cotizar', () => {
     expect(quotedTours.map((id) => byId[id]?.priceUsd)).toEqual([175, 70, 65])
   })
 
-  it('el tour del jetsky va «a consultar» y se cotiza', () => {
+  it('el tour del jetsky tiene precio provisional y se cotiza', () => {
     const jetsky = experiences.find((item) => item.id === 'santa-ana-coatepeque-jetsky')
-    expect(jetsky?.priceUsd).toBeNull()
+    expect(jetsky?.priceUsd).toBe(150)
     expect(jetsky?.booking).toBe('quote')
   })
 

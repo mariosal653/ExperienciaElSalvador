@@ -234,6 +234,9 @@ export function HomeView() {
 
           <SearchPanel key={formKey} applied={applied} onSearch={setApplied} lang={language} />
 
+          {/* Garantías dentro del héroe, debajo del buscador: ver components/home/trust-strip.tsx. */}
+          <TrustStrip tone="glass" lang={language} maxPeople={Math.max(...catalog.map((item) => item.maxPeople))} />
+
           {applied && (
             <p className="on-dark mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-white">
               <span>
@@ -250,21 +253,19 @@ export function HomeView() {
         </div>
       </section>
 
-      {/* Garantías a la vista, pegadas al buscador: ver components/home/trust-strip.tsx. */}
-      <TrustStrip lang={language} maxPeople={Math.max(...catalog.map((item) => item.maxPeople))} />
-
       {/*
-        Destinos, justo debajo del buscador: quien llega sin un plan claro
-        empieza por el lugar, no por la experiencia.
+        Destinos, justo debajo del héroe: quien llega sin un plan claro
+        empieza por el lugar, no por la experiencia. Fondo claro para que el
+        héroe sea el único bloque oscuro grande de la página.
       */}
       <section id="destinos" className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
-        <div className="on-dark rounded-[2rem] bg-brand p-7 text-white md:p-12">
+        <div className="rounded-[2rem] bg-surface-mint p-7 text-brand md:p-12">
           <div>
-            <p className="mb-2 text-sm font-bold uppercase tracking-[.18em] text-gold-soft">{es ? 'Destinos' : 'Destinations'}</p>
+            <p className="mb-2 text-sm font-bold uppercase tracking-[.18em] text-accent">{es ? 'Destinos' : 'Destinations'}</p>
             <h2 className="max-w-xl text-3xl font-semibold tracking-tight md:text-5xl">
-              {es ? <>Elige a dónde <em className="font-serif font-normal text-gold-deep">ir primero.</em></> : <>Choose where to <em className="font-serif font-normal text-gold-deep">go first.</em></>}
+              {es ? <>Elige a dónde <em className="font-serif font-normal text-accent-deep">ir primero.</em></> : <>Choose where to <em className="font-serif font-normal text-accent-deep">go first.</em></>}
             </h2>
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/75">
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted">
               {es ? 'Cada destino tiene su página con todas sus experiencias.' : 'Each destination has its own page with all of its experiences.'}
             </p>
           </div>
@@ -415,17 +416,27 @@ export function HomeView() {
         )}
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {results.map((item) => (
-            <ExperienceCard
+          {/*
+            Entrada escalonada: solo entran animadas las tarjetas que aparecen
+            (carga inicial o tras filtrar); las que ya estaban no se repiten.
+            El retraso se limita a 8 posiciones para que no tarde en aparecer.
+          */}
+          {results.map((item, index) => (
+            <div
               key={item.id}
-              item={item}
-              lang={language}
-              stats={stats}
-              now={now}
-              saved={favorites.includes(item.id)}
-              onToggleSave={toggleFavorite}
-              bookQuery={bookQuery}
-            />
+              className="card-rise h-full"
+              style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
+            >
+              <ExperienceCard
+                item={item}
+                lang={language}
+                stats={stats}
+                now={now}
+                saved={favorites.includes(item.id)}
+                onToggleSave={toggleFavorite}
+                bookQuery={bookQuery}
+              />
+            </div>
           ))}
         </div>
 
